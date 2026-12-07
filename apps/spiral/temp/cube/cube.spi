@@ -28,20 +28,20 @@
 
 /// ### calculate_x
 := calculate_x (i : f64) (j : f64) (k : f64) (rotation rot) : f64 =
-    := a, b, c = rot.a, rot.b, rot.c
+    := a, b, c = rot::a, rot::b, rot::c
     j * sin64 a * sin64 b * cos64 c - k * cos64 a * sin64 b * cos64 c +
     j * cos64 a * sin64 c + k * sin64 a * sin64 c + i * cos64 b * cos64 c
 
 /// ### calculate_y
 := calculate_y (i : f64) (j : f64) (k : f64) (rotation rot) : f64 =
-    := a, b, c = rot.a, rot.b, rot.c
+    := a, b, c = rot::a, rot::b, rot::c
     j * cos64 a * cos64 c + k * sin64 a * cos64 c -
     j * sin64 a * sin64 b * sin64 c + k * cos64 a * sin64 b * sin64 c -
     i * cos64 b * sin64 c
 
 /// ### calculate_z
 := calculate_z (i : f64) (j : f64) (k : f64) (rotation rot) : f64 =
-    := a, b = rot.a, rot.b
+    := a, b = rot::a, rot::b
     k * cos64 a * cos64 b - j * sin64 a * cos64 b + i * sin64 b
 
 /// ### plot
@@ -66,9 +66,9 @@
 :~ draw_cube (depth : array f64) (chars : array i32) (rot : rotation) (cw : f64) (offset : f64) : () =
     := plot = plot depth chars rot offset
     := cube_x = mut (0f64 - cw)
-    loop.while' (\ () => *cube_x < cw) \ () =>
+    loop::while' (\ () => *cube_x < cw) \ () =>
         := cube_y = mut (0f64 - cw)
-        loop.while' (\ () => *cube_y < cw) \ () =>
+        loop::while' (\ () => *cube_y < cw) \ () =>
             := x, y = *cube_x, *cube_y
             plot x y (0f64 - cw) 59i32
             plot cw y x 92i32
@@ -81,19 +81,25 @@
 
 /// ### cell_text
 := cell_text (ch : i32) : string =
-    ? ch = 59i32 ?> ";"
-    |? ch = 92i32 ?> "\\"
-    |? ch = 47i32 ?> "/"
-    |? ch = 61i32 ?> "="
-    |? ch = 62i32 ?> ">"
-    |? ch = 60i32 ?> "<"
+    ? ch = 59i32
+    ?> ";"
+    |? ch = 92i32
+    ?> "\\"
+    |? ch = 47i32
+    ?> "/"
+    |? ch = 61i32
+    ?> "="
+    |? ch = 62i32
+    ?> ">"
+    |? ch = 60i32
+    ?> "<"
     |: "."
 
 /// ### render
 /// Clears the buffers, draws the three cubes, prints the frame row by row and returns the updated checksum.
 :~ render (depth : array f64) (chars : array i32) (rot : rotation) (checksum : i32) : i32 =
     := size = width () * height ()
-    loop.for' { from = 0i32; nearTo = size } \ i =>
+    loop::for' { from = 0i32; nearTo = size } \ i =>
         set depth i 0f64
         set chars i (background ())
     draw_cube depth chars rot 20f64 (0f64 - 40f64)
@@ -101,8 +107,8 @@
     draw_cube depth chars rot 5f64 40f64
     !!!!Printf("\u001b[H")
     := sum = mut checksum
-    loop.for' { from = 0i32; nearTo = height () } \ row =>
-        loop.for' { from = 0i32; nearTo = width () } \ col =>
+    loop::for' { from = 0i32; nearTo = height () } \ row =>
+        loop::for' { from = 0i32; nearTo = width () } \ col =>
             := ch = index chars (col + row * width ())
             !!!!Printf("%s", cell_text ch)
             sum <- (*sum * 31i32 + ch) % 1000003i32
@@ -110,17 +116,17 @@
     *sum
 
 /// ### next_rotation
-:= next_rotation (rotation r) : rotation = rotation { a = r.a + 0.05f64; b = r.b + 0.05f64; c = r.c + 0.01f64 }
+:= next_rotation (rotation r) : rotation = rotation { a = r::a + 0.05f64; b = r::b + 0.05f64; c = r::c + 0.01f64 }
 
 /// ### main
 := main () : i32 =
     := frames = 60i32
     := size = width () * height ()
-    := depth : array f64 = arraym.init size (\ _ => 0f64)
-    := chars : array i32 = arraym.init size (\ _ => background ())
+    := depth : array f64 = arraym::init size (\ _ => 0f64)
+    := chars : array i32 = arraym::init size (\ _ => background ())
     := rot = mut (rotation { a = 0f64; b = 0f64; c = 0f64 })
     := checksum = mut 0i32
-    loop.for' { from = 0i32; nearTo = frames } \ _ =>
+    loop::for' { from = 0i32; nearTo = frames } \ _ =>
         checksum <- render depth chars *rot *checksum
         rot <- next_rotation *rot
     := checksum = *checksum

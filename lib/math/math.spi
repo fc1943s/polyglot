@@ -9,10 +9,10 @@
     !\\((re, im), $'"num_complex::Complex::new($0, $1)"')
 
 ///> rust -d num-complex
-test complex =
+:# complex =
     complex (0f64, 0f64)
-    |> sm'.format'
-    |> sm'.from_std_string
+    |> sm'::format'
+    |> sm'::from_std_string
     |> _assert_eq "0+0i"
 
 /// ## re
@@ -94,9 +94,9 @@ test complex =
         ? log ?>
             !\\((count, s), $'"println\!(\\\"zeta / count: {:?} / s: {:?}\\\", $0, $1)"')
         ? re s > 1 ?>
-            (.^(0, 0), (arraym.init 10000i32 id : array _))
-            ||> arraym.fold \ acc n =>
-                acc .+ (.^(1, 0) ./ (.^(n |> convert.f64, 0) .** s))
+            (.^(0, 0), (arraym::init 10000i32 id : array _))
+            ||> arraym::fold \ acc n =>
+                acc .+ (.^(1, 0) ./ (.^(n |> convert::f64, 0) .** s))
         |:
             := gamma_term = gamma (.^(1, 0) .- s)
             := sin_term = .^(pi, 0) .* s ./ .^(2, 0) |> complex_sin
@@ -131,54 +131,54 @@ test complex =
 /// ## eval
 := module_from_code (py : python) (code : string) : _ (bound pymodule) _ =
     := py = ~~ py
-    := code = code |> sm'.to_std_string |> sm'.new_c_string
-    := empty = "" |> sm'.to_std_string |> sm'.new_c_string
+    := code = code |> sm'::to_std_string |> sm'::new_c_string
+    := empty = "" |> sm'::to_std_string |> sm'::new_c_string
     !\\(code, $'"pyo3::types::PyModule::from_code(!py, &$0, &!empty, &!empty)"')
-    |> resultm.map_error'' \ (x : pyerr) => x |> sm'.format'
+    |> resultm::map_error'' \ (x : pyerr) => x |> sm'::format'
 
 := use_pyanymethods () =
     global "use pyo3::prelude::PyAnyMethods;"
 
 := getattr (attr : string) (module : bound pymodule) : _ (bound pyany) _ =
     := attr = ~~ attr
-    := attr = attr |> sm'.as_str
+    := attr = attr |> sm'::as_str
     := module = ~~ module
     use_pyanymethods ()
     !\\(attr, $'"!module.getattr($0)"')
-    |> resultm.map_error'' \ (x : pyerr) => x |> sm'.format'
+    |> resultm::map_error'' \ (x : pyerr) => x |> sm'::format'
 
 := call \* t. (args : t) (module : bound pyany) : _ (bound pyany) _ =
     := args = ~~ args
     := module = ~~ module
-    := result : resultm.result' (bound pyany) pyerr =
-        !\($'"pyo3::prelude::PyAnyMethods::call(&!module, !args, None)"') : resultm.result' (bound pyany) pyerr
+    := result : resultm::result' (bound pyany) pyerr =
+        !\($'"pyo3::prelude::PyAnyMethods::call(&!module, !args, None)"') : resultm::result' (bound pyany) pyerr
     result
-    |> resultm.map_error'' \ (x : pyerr) => x |> sm'.format'
+    |> resultm::map_error'' \ (x : pyerr) => x |> sm'::format'
 
 := extract \* t. (result : bound pyany) : _ t _ =
     := result = ~~ result
     use_pyanymethods ()
     !\($'"!result.extract()"')
-    |> resultm.map_error'' \ (x : pyerr) => x |> sm'.format'
+    |> resultm::map_error'' \ (x : pyerr) => x |> sm'::format'
 
-:= eval py code (args : pair bool (pair f64 f64)) : _ (_ f64) sm'.std_string =
+:= eval py code (args : pair bool (pair f64 f64)) : _ (_ f64) sm'::std_string =
     := code =
         code
         |> module_from_code py
-        |> resultm.unwrap'
+        |> resultm::unwrap'
     := fn =
         code
         |> getattr "fn"
-        |> resultm.unwrap'
+        |> resultm::unwrap'
 
     fn
     |> call args
-    |> resultm.try'
+    |> resultm::try'
     |> extract
-    |> resultm.try'
+    |> resultm::try'
     |> complex
     |> Ok
-    |> resultm.box
+    |> resultm::box
 
 := call1_ log py s (code : string) =
     := code = ~~ code
@@ -232,7 +232,7 @@ test complex =
             "            s = complex(float('inf'), 0)"
             "    return (s.real, s.imag)"
         ]
-        |> \ (lines : array _) => lines |> sm'.concat_array "\n" |> sm'.replace "__NAME__" name
+        |> \ (lines : array _) => lines |> sm'::concat_array "\n" |> sm'::replace "__NAME__" name
         |> call1_ log py s
 
 := gamma_ log py s =
@@ -243,7 +243,7 @@ test complex =
 
 /// ## run_test
 := run_test log (fn : (complex f64 -> complex f64) * (complex f64 -> complex f64) -> ()) =
-    := fn_ (py : python) : resultm.result' () pyerr =
+    := fn_ (py : python) : resultm::result' () pyerr =
         := nan () =
             !\($'"f64::NAN"')
         := gamma__ = \ (s : complex f64) =>
@@ -251,7 +251,7 @@ test complex =
             ? log ?>
                 := s = ~~ s
                 !\($'"println\!(\\\"gamma__ / s: {:?} / result: {:?}\\\", !s, !result)"')
-            result |> resultm.ok' |> optionm'.unbox |> optionm'.default_value .^(nan (), nan ())
+            result |> resultm::ok' |> optionm'::unbox |> optionm'::default_value .^(nan (), nan ())
         := zeta__ = \ (s : complex f64) =>
             := result = zeta_ log py s
 
@@ -263,11 +263,11 @@ test complex =
 
 
 
-            result |> resultm.ok' |> optionm'.unbox |> optionm'.default_value .^(nan (), nan ())
+            result |> resultm::ok' |> optionm'::unbox |> optionm'::default_value .^(nan (), nan ())
         ~~ fn (zeta__, gamma__)
 
         Ok ()
-        |> resultm.box
+        |> resultm::box
 
     ~~
         !\($'"pyo3::Python::initialize()"') : ()
@@ -275,13 +275,13 @@ test complex =
         !\($'"let __run_test = pyo3::Python::attach(|py| -> pyo3::PyResult<()> { //"')
 
         :~ x' = fn_ (!\($'"py"') : python)
-        := x' : resultm.result' () pyerr = x'
+        := x' : resultm::result' () pyerr = x'
 
         := closure_fix = 2u8, 1u8
-        x' |> rust.fix_closure closure_fix
+        x' |> rust::fix_closure closure_fix
 
         (!\($'"__run_test"') : _ () pyerr)
-        |> resultm.unwrap'
+        |> resultm::unwrap'
 
 /// ## test_zeta_at_known_values_
 := test_zeta_at_known_values_ log = run_test log \ zeta, gamma =>
@@ -290,14 +290,14 @@ test complex =
         .^(-1, 0), -1 / 12
     ]
     |> \ (x : array _) => x
-    |> arraym.iter \ s, e =>
+    |> arraym::iter \ s, e =>
         := result = zeta s
 
         result |> im |> _assert_eq 0
         re result - e |> abs |> _assert_lt 0.0001
 
 ///> rust -d num-complex pyo3='=0.26.0'
-test test_zeta_at_known_values =
+:# test_zeta_at_known_values =
     test_zeta_at_known_values_ !+
 
 /// ## test_zeta_at_2_minus2
@@ -309,13 +309,13 @@ test test_zeta_at_known_values =
     (im result - 0.2750) |> abs |> _assert_lt 0.001
 
 ///> rust -d num-complex pyo3='=0.26.0'
-test test_zeta_at_2_minus2 =
+:# test_zeta_at_2_minus2 =
     test_zeta_at_2_minus2 !+
 
 /// ## test_trivial_zero_at_negative_even___
 := test_trivial_zero_at_negative_even___ log = run_test log \ zeta, gamma =>
-    (~~ listm'.init_series -2f64 -40 -2)
-    |> listm.iter \ n =>
+    (~~ listm'::init_series -2f64 -40 -2)
+    |> listm::iter \ n =>
         := s = .^(n, 0)
         := result = zeta s
 
@@ -323,7 +323,7 @@ test test_zeta_at_2_minus2 =
         result |> im |> _assert_eq 0
 
 ///> rust -d num-complex pyo3='=0.26.0'
-test test_trivial_zero_at_negative_even =
+:# test_trivial_zero_at_negative_even =
     test_trivial_zero_at_negative_even___ !+
 
 /// ## test_non_trivial_zero___
@@ -337,38 +337,38 @@ test test_trivial_zero_at_negative_even =
         .^(0.5, 37.586178)
     ]
     |> \ (x : array _) => x
-    |> arraym.iter \ x =>
+    |> arraym::iter \ x =>
             := result = zeta x
             result |> re |> abs |> _assert_lt 0.0001
             result |> im |> abs |> _assert_lt 0.0001
 
 ///> rust -d num-complex pyo3='=0.26.0'
-test test_non_trivial_zero =
+:# test_non_trivial_zero =
     test_non_trivial_zero___ !+
 
 /// ## test_real_part_greater_than_one___
 := test_real_part_greater_than_one___ log = run_test log \ zeta, gamma =>
     := points = ;[ 2; 3; 4; 5; 10; 20; 50 ]
     (points : array _)
-    |> arraym.iter \ point =>
+    |> arraym::iter \ point =>
         := s = .^(point, 0)
         := result = zeta s
         result |> re |> _assert_gt 0
         result |> im |> _assert_eq 0
 
 ///> rust -d num-complex pyo3='=0.26.0'
-test test_real_part_greater_than_one =
+:# test_real_part_greater_than_one =
     test_real_part_greater_than_one___ !+
 
 /// ## test_zeta_at_1___
 := test_zeta_at_1___ log = run_test log \ zeta, gamma =>
     := s = .^(1, 0)
     := result = zeta s
-    result |> re |> _assert_eq limit.max
+    result |> re |> _assert_eq limit::max
     result |> im |> _assert_eq 0
 
 ///> rust -d num-complex pyo3='=0.26.0'
-test test_zeta_at_1 =
+:# test_zeta_at_1 =
     test_zeta_at_1___ !+
 
 /// ## test_symmetry_across_real_axis___
@@ -381,31 +381,31 @@ test test_zeta_at_1 =
     result_positive_im |> im |> _assert_eq (conj |> im)
 
 ///> rust -d num-complex pyo3='=0.26.0'
-test test_symmetry_across_real_axis =
+:# test_symmetry_across_real_axis =
     test_symmetry_across_real_axis___ !+
 
 /// ## test_behavior_near_origin___
 := test_behavior_near_origin___ log = run_test log \ zeta, gamma =>
     := s = .^(0.01, 0.01)
     := result = zeta s
-    result |> re |> _assert_lt limit.max
-    result |> im |> _assert_lt limit.max
+    result |> re |> _assert_lt limit::max
+    result |> im |> _assert_lt limit::max
 
 ///> rust -d num-complex pyo3='=0.26.0'
-test test_behavior_near_origin =
+:# test_behavior_near_origin =
     test_behavior_near_origin___ !+
 
 /// ## test_imaginary_axis
 := test_imaginary_axis log = run_test log \ zeta, gamma =>
     (~~ [ 10; 20; 30; 40; 50; 60; 70; 80; 90; 100 ])
-    |> listm.iter \ s =>
+    |> listm::iter \ s =>
         := s = .^(0, s)
         := result = zeta s
         result |> re |> _assert_ne 0
         result |> im |> _assert_ne 0
 
 ///> rust -d num-complex pyo3='=0.26.0'
-test test_imaginary_axis =
+:# test_imaginary_axis =
     test_imaginary_axis !+
 
 /// ## test_critical_strip
@@ -417,13 +417,13 @@ test test_imaginary_axis =
         .^(0.25, 40.0)
         .^(1.0, 50.0)
     ])
-    |> listm.iter \ s =>
+    |> listm::iter \ s =>
         := result = zeta s
         result |> re |> _assert_ne 0
         result |> im |> _assert_ne 0
 
 ///> rust -d num-complex pyo3='=0.26.0'
-test test_critical_strip =
+:# test_critical_strip =
     test_critical_strip !+
 
 /// ## test_reflection_formula_for_specific_value
@@ -434,7 +434,7 @@ test test_critical_strip =
         .^(1.5, 2.5)
         .^(0.5, 14.134725)
     ])
-    |> listm.iter \ s =>
+    |> listm::iter \ s =>
         := lhs = zeta s
         := reflection_coefficient =
             (.^(2, 0) .** s)
@@ -449,7 +449,7 @@ test test_critical_strip =
         im lhs - im rhs |> abs |> _assert_lt 0.0001
 
 ///> rust -d num-complex pyo3='=0.26.0'
-test test_reflection_formula_for_specific_value =
+:# test_reflection_formula_for_specific_value =
     test_reflection_formula_for_specific_value !+
 
 /// ## test_euler_product_formula
@@ -457,11 +457,11 @@ test test_reflection_formula_for_specific_value =
     := s_values = ~~ [ 2; 2.5; 3; 3.5; 4; 4.5; 5 ]
     := primes = ~~ [ 2; 3; 5; 7; 11; 13; 17; 19; 23; 29; 31; 37; 41; 43; 47; 53; 59; 61; 67; 71 ]
     s_values
-    |> listm.iter \ s_re =>
+    |> listm::iter \ s_re =>
         := s = .^(s_re, 0)
         := product =
             (1, primes)
-            ||> listm.fold \ acc x =>
+            ||> listm::fold \ acc x =>
                 acc * 1 / (1 - x ** -s_re)
 
         := result = zeta s
@@ -469,14 +469,14 @@ test test_reflection_formula_for_specific_value =
         result |> im |> _assert_lt 0.01
 
 ///> rust -d num-complex pyo3='=0.26.0'
-test test_euler_product_formula =
+:# test_euler_product_formula =
     test_euler_product_formula !+
 
 /// ## graph
 
 /// ## tests
 := tests () =
-    rust_testing.run_tests_log {
+    rust_testing::run_tests_log {
         test_zeta_at_known_values_
         test_zeta_at_2_minus2
         test_trivial_zero_at_negative_even___
@@ -493,7 +493,7 @@ test test_euler_product_formula =
 
 := run_main (_args : array_base string) : i32 =
     := value = 1i32
-    console.write_line (sm'.(++#) "value: " (value |> sm'.obj_to_string))
+    console::write_line (sm'::(++#) "value: " (value |> sm'::obj_to_string))
     0i32
 
 := run_native_tests (name : string) : i32 =
@@ -517,9 +517,10 @@ test test_euler_product_formula =
         |> run "test_critical_strip" test_critical_strip
         |> run "test_reflection_formula_for_specific_value" test_reflection_formula_for_specific_value
         |> run "test_euler_product_formula" test_euler_product_formula
-    ? found ?> 0i32
+    ? found
+    ?> 0i32
     |:
-        console.write_line (sm'.(++#) "unknown test: " name)
+        console::write_line (sm'::(++#) "unknown test: " name)
         1i32
 
 := native_test_wrappers () =
@@ -543,16 +544,16 @@ test test_euler_product_formula =
         """
 
 := first_argument () : string =
-    ?= env.try_command_line_argument 0i32 ?|
+    ?= env::try_command_line_argument 0i32 ?|
     | Some argument => argument
     | None => ""
 
 := test_name_or_first_argument () : string =
-    ?= ($'SPIRAL_TEST_NAME.with(|x| x.borrow().clone())' : optionm'.option' string) |> optionm'.unbox ?|
+    ?= ($'SPIRAL_TEST_NAME.with(|x| x.borrow().clone())' : optionm'::option' string) |> optionm'::unbox ?|
     | Some name => name
     | None => first_argument ()
 
 := main () : () =
     native_test_wrappers ()
     := code = run_native_tests (test_name_or_first_argument ())
-    ? code <> 0 ?> env.exit_with code
+    ? code <> 0 ?> env::exit_with code

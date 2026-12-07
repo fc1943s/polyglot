@@ -24,7 +24,6 @@ jobs:
       - uses: erlef/setup-beam@v1.24.1
         with:
           otp-version: "29"
-          elixir-version: "1.20"
           gleam-version: "1.19.2"
           rebar3-version: "3.28.0"
 

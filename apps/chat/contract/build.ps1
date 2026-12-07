@@ -12,7 +12,7 @@ $ErrorActionPreference = "Stop"
 $projectName = "chat_contract"
 $contractToolchain = "nightly-2024-07-14"
 
-$livebook = Join-Path $ScriptDir "../../../deps/spiral/apps/cells/spi/run_notebook.ps1"
+$livebook = @('', 'spi/' | ForEach-Object { Join-Path ($env:SPIRAL_CELLS_ROOT ? $env:SPIRAL_CELLS_ROOT : ((Test-Path ($cellsBesideRig = Join-Path $ScriptDir "../../../../rig/apps/cells")) ? $cellsBesideRig : (Join-Path $ScriptDir "../../../deps/spiral/apps/cells"))) "${_}run_notebook.ps1" } | Where-Object { Test-Path $_ } | Select-Object -First 1 -OutVariable cellsRunner)[0]
 $spi = Join-Path $ScriptDir "$projectName.spi"
 $ipynb = Join-Path $ScriptDir "$projectName.spi.ipynb"
 if (!$fast -and !$SkipNotebook) {

@@ -31,9 +31,9 @@
 
 /// ## fixed_recurrency
 :| fixed_recurrency =
-    | Weekly : date_time.day_of_week
-    | Monthly : date_time.day
-    | Yearly : date_time.day * date_time.month
+    | Weekly : date_time::day_of_week
+    | Monthly : date_time::day
+    | Yearly : date_time::day * date_time::month
 
 /// ## recurrency
 :| recurrency =
@@ -56,9 +56,9 @@
 /// ## date
 :== date =
     {
-        year : date_time.year
-        month : date_time.month
-        day : date_time.day
+        year : date_time::year
+        month : date_time::month
+        day : date_time::day
     }
 
 /// ## status
@@ -98,48 +98,48 @@
     ]
 
 ///> zig
-test get_actions =
+:# get_actions =
     get_actions ()
-    |> sm'.format_debug
-    |> _assert sm'.contains "00003"
+    |> sm'::format_debug
+    |> _assert sm'::contains "00003"
 
 ///> zig
-test get_actions_2 =
+:# get_actions_2 =
     get_actions ()
-    |> listm'.try_item 3i32
+    |> listm'::try_item 3i32
     |> \|
         | Some (AddTask { name }) => name
     |> _assert_eq (task_name "00003")
 
 := print padding cols =
     ({ lines = []; last_lines = []; max_acc = 0i32 }, cols)
-    ||> listm.fold \ { last_lines max_acc } lines =>
+    ||> listm::fold \ { last_lines max_acc } lines =>
         := { count max } =
             (lines, { count = 0i32; max = 0i32 })
-            ||> listm.foldBack \ line { count max } => {
+            ||> listm::foldBack \ line { count max } => {
                 count = count + 1
                 max =
-                    := len = line |> sm'.length
+                    := len = line |> sm'::length
                     ? len > max
                     ?> len
                     |: max
             }
         := { lines } =
             (lines, { lines = []; i = 0i32 })
-            ||> listm.foldBack \ line { lines i } => {
+            ||> listm::foldBack \ line { lines i } => {
                 lines =
                     := last_line =
                         last_lines
-                        |> listm'.try_item (count - i - 1)
-                        |> optionm'.default_with \ () =>
-                            " " |> sm'.replicate max_acc
+                        |> listm'::try_item (count - i - 1)
+                        |> optionm'::default_with \ () =>
+                            " " |> sm'::replicate max_acc
                     := line =
                         ? padding = 0
                         ?> line
                         |:
-                            := padding = " " |> sm'.replicate padding
+                            := padding = " " |> sm'::replicate padding
                             line ++# padding
-                    := line = line |> sm'.pad_right (max + padding) ' '
+                    := line = line |> sm'::pad_right (max + padding) ' '
                     last_line ++# line :: lines
                 i = i + 1
             }
@@ -148,16 +148,16 @@ test get_actions_2 =
             last_lines = lines
             max_acc = max_acc + max + padding
         }
-    |> \ x => x.lines
-    |> listm'.box
-    |> seq.of_list'
-    |> sm'.concat "\n"
+    |> \ x => x::lines
+    |> listm'::box
+    |> seq::of_list'
+    |> sm'::concat "\n"
 
 := col () =
     [ "Task" ]
     ++ (
         get_actions ()
-        |> listm.map \|
+        |> listm::map \|
             | AddTask { name } =>
                 := (task_name name) = name
                 name
@@ -172,17 +172,17 @@ test get_actions_2 =
     ]
 
 ///> zig
-test cols =
+:# cols =
     cols ()
     |> print 1i32
-    |> console.write_line
+    |> console::write_line
 
 := task_name_width () =
     (0, get_actions ())
-    ||> listm.fold \ acc => \|
+    ||> listm::fold \ acc => \|
         | AddTask { name } =>
             := (task_name name) = name
-            := l = name |> sm'.length
+            := l = name |> sm'::length
             ? l > acc
             ?> l
             |: acc
@@ -191,16 +191,16 @@ test cols =
 
 
 := header_lines () =
-    ("" |> sm'.pad_right (task_name_width ()) ' ')
+    ("" |> sm'::pad_right (task_name_width ()) ' ')
     ++# "|" ++# " 2000               "
     ++# "|\n"
 
-    ++# ("" |> sm'.pad_right (task_name_width ()) ' ')
+    ++# ("" |> sm'::pad_right (task_name_width ()) ' ')
     ++# "|" ++# " february  "
     ++# "|" ++# " march  "
     ++# "|\n"
 
-    ++# ("" |> sm'.pad_right (task_name_width ()) ' ')
+    ++# ("" |> sm'::pad_right (task_name_width ()) ' ')
     ++# "|" ++# "sa"
     ++# "|" ++# "su"
     ++# "|" ++# "mo"
@@ -210,7 +210,7 @@ test cols =
     ++# "|" ++# "fr"
     ++# "|\n"
 
-    ++# ("" |> sm'.pad_right (task_name_width ()) ' ')
+    ++# ("" |> sm'::pad_right (task_name_width ()) ' ')
     ++# "|" ++# "26"
     ++# "|" ++# "27"
     ++# "|" ++# "28"
@@ -222,23 +222,23 @@ test cols =
 
 := lines () =
     (header_lines (), get_actions ())
-    ||> listm.fold \ acc => \|
+    ||> listm::fold \ acc => \|
         | AddTask { name } =>
             := (task_name name) = name
             ? acc = ""
             ?> acc
             |: acc ++# "\n"
-            ++# (name |> sm'.pad_right (task_name_width ()) ' ')
-            ++# "|" ++# console.color_bright_white () ++# "??" ++# console.color_reset ()
-            ++# "|" ++# console.color_bright_white () ++# "??" ++# console.color_reset ()
-            ++# "|" ++# console.color_bright_green () ++# "??" ++# console.color_reset ()
-            ++# "|" ++# console.color_yellow () ++# "??" ++# console.color_reset ()
-            ++# "|" ++# console.color_bright_red () ++# "??" ++# console.color_reset ()
-            ++# "|" ++# console.color_bright_magenta () ++# "??" ++# console.color_reset ()
-            ++# "|" ++# console.color_bright_cyan () ++# "??" ++# console.color_reset ()
+            ++# (name |> sm'::pad_right (task_name_width ()) ' ')
+            ++# "|" ++# console::color_bright_white () ++# "??" ++# console::color_reset ()
+            ++# "|" ++# console::color_bright_white () ++# "??" ++# console::color_reset ()
+            ++# "|" ++# console::color_bright_green () ++# "??" ++# console::color_reset ()
+            ++# "|" ++# console::color_yellow () ++# "??" ++# console::color_reset ()
+            ++# "|" ++# console::color_bright_red () ++# "??" ++# console::color_reset ()
+            ++# "|" ++# console::color_bright_magenta () ++# "??" ++# console::color_reset ()
+            ++# "|" ++# console::color_bright_cyan () ++# "??" ++# console::color_reset ()
             ++# "|"
         | _ => acc
 
 ///> zig
-test lines =
-    lines () |> console.write_line
+:# lines =
+    lines () |> console::write_line

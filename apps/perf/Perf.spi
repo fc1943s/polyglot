@@ -1,5 +1,5 @@
 /// # Perf (Polyglot)
-test perf static =
+:# perf static =
     :< testing
 
 :< benchmark
@@ -252,7 +252,8 @@ test perf static =
 /// --- | --- | --- | ---
 /// abc | bca cab abc | bca cab abc | (8, 1517)
 /// abcde | bcdea cdeab deabc eabcd abcde | bcdea cdeab deabc eabcd abcde | (8, 1771)
-/// abcdefghi | bcdefghia cdefghiab defghiabc efghiabcd fghiabcde ghiabcdef hiabcdefg iabcdefgh abcdefghi | bcdefghia cdefghiab defghiabc efghiabcd fghiabcde ghiabcdef hiabcdefg iabcdefgh abcdefghi | (8, 3050)
+/// abcdefghi | bcdefghia cdefghiab defghiabc efghiabcd fghiabcde ghiabcdef hiabcdefg iabcdefgh abcdefghi | bcdefghia
+/// cdefghiab defghiabc efghiabcd fghiabcde ghiabcdef hiabcdefg iabcdefgh abcdefghi | (8, 3050)
 /// abab | baba abab baba abab | baba abab baba abab | (8, 1558)
 /// aa | aa aa | aa aa | (1, 1107)
 /// z | z | z | (9, 232)
@@ -316,7 +317,8 @@ test perf static =
 /// --- 	| --- 	| --- 	| ---
 /// "abc" 	| "bca cab abc" 	| "bca cab abc" 	| 1, 638
 /// "abcde" 	| "bcdea cdeab deabc eabcd abcde" 	| "bcdea cdeab deabc eabcd abcde" 	| 1, 745
-/// "abcdefghi"	| "bcdefghia cdefghiab defghiabc efghiabcd fghiabcde ghiabcdef hiabcdefg iabcdefgh abcdefghi"	| "bcdefghia cdefghiab defghiabc efghiabcd fghiabcde ghiabcdef hiabcdefg iabcdefgh abcdefghi"	| 1, 1092
+/// "abcdefghi"	| "bcdefghia cdefghiab defghiabc efghiabcd fghiabcde ghiabcdef hiabcdefg iabcdefgh abcdefghi"	|
+/// "bcdefghia cdefghiab defghiabc efghiabcd fghiabcde ghiabcdef hiabcdefg iabcdefgh abcdefghi"	| 1, 1092
 /// "abab" 	| "baba abab baba abab" 	| "baba abab baba abab" 	| 1, 536
 /// "aa" 	| "aa aa" 	| "aa aa" 	| 1, 365
 /// "z" 	| "z" 	| "z" 	| 2, 143
@@ -338,33 +340,33 @@ test perf static =
 
         "F",
         \ input =>
-            := input_length = input |> sm.length
-            arraym.singleton 0i32
-            |> arraym.append (am'.init_series 1 (input_length - 1) 1 |> \ x => array x : array _)
+            := input_length = input |> sm::length
+            arraym::singleton 0i32
+            |> arraym::append (am'::init_series 1 (input_length - 1) 1 |> \ x => array x : array _)
             |> \ (array x) => x
-            |> am'.map_base \ i =>
-                := a = input |> sm'.slice i (input_length - 1)
-                := b = input |> sm'.slice 0 (i - 1)
-                sm'.(++#) a b
+            |> am'::map_base \ i =>
+                := a = input |> sm'::slice i (input_length - 1)
+                := b = input |> sm'::slice 0 (i - 1)
+                sm'::(++#) a b
             |> \ x => array x : array _
-            |> seq.of_array
-            |> sm'.concat " "
+            |> seq::of_array
+            |> sm'::concat " "
 
         "FA",
         \ input =>
-            := input_length = input |> sm.length
-            listm.singleton 0i32
-            |> listm.append (listm'.init_series 1 (input_length - 1) 1)
-            |> listm.map (\ i =>
-                := a = input |> sm'.slice i (input_length - 1)
-                := b = ? i = 0 ?> "" |: input |> sm'.slice 0 (i - 1)
-                sm'.(++#) a b
+            := input_length = input |> sm::length
+            listm::singleton 0i32
+            |> listm::append (listm'::init_series 1 (input_length - 1) 1)
+            |> listm::map (\ i =>
+                := a = input |> sm'::slice i (input_length - 1)
+                := b = ? i = 0 ?> "" |: input |> sm'::slice 0 (i - 1)
+                sm'::(++#) a b
             )
-            |> listm'.box
-            |> listm'.to_array'
+            |> listm'::box
+            |> listm'::to_array'
             |> \ x => array x : array _
-            |> seq.of_array
-            |> sm'.concat " "
+            |> seq::of_array
+            |> sm'::concat " "
 
 
     ]
@@ -387,7 +389,7 @@ test perf static =
         ?> 1000i32
         |: 2000000i32
 
-    run_all (reflection.nameof { rotate_strings_tests }) count solutions test_cases
+    run_all (reflection::nameof { rotate_strings_tests }) count solutions test_cases
     |> sort_result_list
 
 /// ## binary_search_tests
@@ -564,20 +566,20 @@ test perf static =
 
 := ^ binary_search_tests () =
     := arr_with_len target len arr =
-        arr, (target, (len |> optionm'.default_with \ () => length arr))
+        arr, (target, (len |> optionm'::default_with \ () => length arr))
 
     := test_cases = [
         (;[ 1i32; 3; 4; 6; 8; 9; 11 ] |> arr_with_len 6 None), (Some 3i32)
         (;[ 1i32; 3; 4; 6; 8; 9; 11 ] |> arr_with_len 1 None), (Some 0i32)
         (;[ 1i32; 3; 4; 6; 8; 9; 11 ] |> arr_with_len 11 None), (Some 6i32)
         (;[ 1i32; 3; 4; 6; 8; 9; 11 ] |> arr_with_len 12 None), None
-        ((am'.init_series 1i32 1000 1 |> \ x => array x : array _) |> arr_with_len 60 None), (Some 59)
+        ((am'::init_series 1i32 1000 1 |> \ x => array x : array _) |> arr_with_len 60 None), (Some 59)
 
         (;[ 1i32; 3; 4; 6; 8; 9; 11 ] |> arr_with_len 6 (Some 7)), (Some 3i32)
         (;[ 1i32; 3; 4; 6; 8; 9; 11 ] |> arr_with_len 1 (Some 7)), (Some 0i32)
         (;[ 1i32; 3; 4; 6; 8; 9; 11 ] |> arr_with_len 11 (Some 7)), (Some 6i32)
         (;[ 1i32; 3; 4; 6; 8; 9; 11 ] |> arr_with_len 12 (Some 7)), None
-        ((am'.init_series 1i32 1000 1 |> \ x => array x : array _) |> arr_with_len 60 (Some 100)), (Some 59)
+        ((am'::init_series 1i32 1000 1 |> \ x => array x : array _) |> arr_with_len 60 (Some 100)), (Some 59)
     ]
 
     := solutions = get_solutions ()
@@ -588,7 +590,7 @@ test perf static =
         ?> 1000i32
         |: 10000000i32
 
-    run_all (reflection.nameof { binary_search_tests }) count solutions test_cases
+    run_all (reflection::nameof { binary_search_tests }) count solutions test_cases
     |> sort_result_list
 
 
