@@ -61,13 +61,7 @@
 
 /// ### generate_cid
 := varint_u64 (n : u64) : am'::vec u8 =
-    global """
-        fn spiral_out_varint_u64(n: u64) -> Vec<u8> {
-            let mut buffer = unsigned_varint::encode::u64_buffer();
-            unsigned_varint::encode::u64(n, &mut buffer).to_vec()
-        }
-        """
-    $'spiral_out_varint_u64(!n)' : am'::vec u8
+    $'unsigned_varint::encode::u64(!n, &mut unsigned_varint::encode::u64_buffer()).to_vec()' : am'::vec u8
 
 := sha256_digest (content : am'::vec u8) : am'::vec u8 =
     $'<sha2::Sha256 as sha2::Digest>::digest(&!content).to_vec()' : am'::vec u8
