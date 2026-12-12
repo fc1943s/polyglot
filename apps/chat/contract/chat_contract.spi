@@ -188,6 +188,28 @@
 
     $'(!alias_map).get(&(!alias)).cloned()' : alias_accounts_option
 
+:= mocked_chain () : () =
+    $'near_sdk::testing_env!!(near_sdk::test_utils::VMContextBuilder::new().block_timestamp(1_700_000_000_000_000_000).signer_account_id("alice.near".parse().unwrap()).predecessor_account_id("alice.near".parse().unwrap()).build())'
+    : ()
+
+:= used_gas () : u64 = $'near_sdk::env::used_gas().as_gas()' : u64
+
+///> rust -d "near-sdk={version='=5.30.1',features=['unit-testing']}" -d near-token
+:# a_valid_alias_is_claimed_for_the_mocked_signer_and_costs_gas =
+    mocked_chain ()
+    := state = new ()
+    := start = used_gas ()
+    "alice"
+    |> sm'::to_std_string
+    |> claim_alias
+        (state::account_set |> rust::to_ref_mut)
+        (state::alias_set |> rust::to_ref_mut)
+        (state::account_map |> rust::to_ref_mut)
+        (state::alias_map |> rust::to_ref_mut)
+    := spent = used_gas () - start
+    := info = get_account_info (state::account_map |> rust::to_ref) (state::alias_map |> rust::to_ref) (near::signer_account_id ())
+    (($'(!info).is_some()' : bool), spent > 0u64) |> _assert_eq (true, true)
+
 /// ### main
 
 := main_native () : () =
