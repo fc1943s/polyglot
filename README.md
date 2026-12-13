@@ -11,7 +11,7 @@ side, with notebook versions of the F# and Spiral sources.
 
 | Path | What it is |
 | --- | --- |
-| `apps/chat` | A Rust app; `contract/` holds its contract, written in Spiral (`chat_contract.spi`) with the generated `chat_contract.rs` beside it. |
+| `apps/chat` | A Rust app; `contract/` holds its contract (`chat_contract.spi`) with the generated `chat_contract.rs` beside it. |
 | `apps/parser` | A parser and a JSON parser in F# (`Parser.fs`, `JsonParser.fs`), each with a Livebook notebook beside it. |
 | `apps/ipfs` | A TypeScript script that uploads files to nft.storage (needs `NFTSTORAGE_API_KEY`). |
 | `apps/scheduler` | Task records and scheduling in Spiral (`Tasks.spi`). |
